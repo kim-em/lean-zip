@@ -58,7 +58,8 @@ theorem tokenArray_uget_eq_get (toks : TokenArray) (i : Nat) (off : USize)
     (hi : i < toks.size)
     (hoff : off.toNat = 4 * i) (hb : off.toNat + 4 ≤ toks.bytes.size) :
     toks.bytes.ugetUInt32LE off hb = toks.get i hi := by
-  unfold ByteArray.ugetUInt32LE TokenArray.get
+  rw [ByteArray.ugetUInt32LE_def]
+  unfold TokenArray.get
   simp only [hoff]
 
 theorem chooseSplitsHeuristicP_go_no_remaining (toks : TokenArray)

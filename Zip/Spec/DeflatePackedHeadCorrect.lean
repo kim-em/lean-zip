@@ -141,7 +141,7 @@ private theorem directHeadInitRep (dataSize : Nat) :
       rw [Array.size_replicate]
       exact hoff
     rw [dite_eq_left hbound]
-    simp only [ByteArray.ugetUInt32LE]
+    simp only [ByteArray.ugetUInt32LE_def]
     simp [ByteArray.getElem_eq_getElem_data, directHeadEncode]
 
 private theorem lz77GreedyDirectHeadPackedFNU64_eq_array
