@@ -476,7 +476,7 @@ theorem unpackTok_packTok (t : LZ77Token)
     unpackTok (packTok t) = t := by
   match t with
   | .literal b =>
-    have h1 : (b.toUInt32 &&& ((1 : UInt32) <<< 31)) = 0 := by bv_decide
+    have h1 : (b.toUInt32 &&& 2147483648) = 0 := by bv_decide
     have h2 : b.toUInt32.toUInt8 = b := by bv_decide
     simp [unpackTok, packTok, h1, h2]
   | .reference len dist =>

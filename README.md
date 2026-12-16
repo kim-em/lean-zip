@@ -221,6 +221,12 @@ conformance/fuzz-inflate.sh # budgeted randomized fuzz run (default 30s)
 - Decompression trails the C-grade decoders (~1.45× behind miniz_oxide); it
   leads the language-native ones.
 
+## Lean toolchain
+
+This repository tracks every Lean release candidate and stable release; the current
+version is in [`lean-toolchain`](lean-toolchain). It is kept current by an AI agent, see
+[kim-em/toolchain-bumps](https://github.com/kim-em/toolchain-bumps).
+
 ## License
 
 Apache 2.0.

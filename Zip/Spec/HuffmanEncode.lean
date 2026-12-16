@@ -880,6 +880,7 @@ theorem repairBl_loop (maxBits : Nat) (hmb : 1 ≤ maxBits) :
       omega
     obtain ⟨hb1, hble, hposb⟩ := findBelow_pos bl (maxBits - 1) hbne
     rw [repairBl]
+    dsimp only
     split
     · rename_i hh
       simp only [beq_iff_eq] at hh
@@ -951,6 +952,7 @@ theorem repairBl_count_loop (maxBits : Nat) (hmb : 1 ≤ maxBits) :
       omega
     obtain ⟨hb1, hble, hposb⟩ := findBelow_pos bl (maxBits - 1) hbne
     rw [repairBl]
+    dsimp only
     split
     · rename_i hh
       simp only [beq_iff_eq] at hh

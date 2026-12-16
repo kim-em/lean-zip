@@ -1871,7 +1871,7 @@ theorem bumpRefFreqU64_rep (f : FusedFreqBytes) (ws : Array UInt32) (w : UInt32)
       rw [getFusedFreqBytes_bump_same]
       · rw [getFusedFreqBytes_bump_ne]
         · rw [hrep.2 _ hd]
-          simp [hc, dIdx]
+          simp [show ¬w &&& 2147483648 = 0 by simpa using hc, dIdx]
         · omega
       · rw [getFusedFreqBytes_bump_ne]
         · rw [hrep.2 _ hd]
