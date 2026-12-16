@@ -30,28 +30,28 @@ private theorem splitField15_add0 (w : UInt64)
 
 private theorem splitField15_add15 (w : UInt64)
     (h : splitField15 w 15 < 0x7FFF) :
-    splitField15 (w + ((1 : UInt64) <<< 15)) 0 = splitField15 w 0 ∧
-    splitField15 (w + ((1 : UInt64) <<< 15)) 15 = splitField15 w 15 + 1 ∧
-    splitField15 (w + ((1 : UInt64) <<< 15)) 30 = splitField15 w 30 ∧
-    splitField15 (w + ((1 : UInt64) <<< 15)) 45 = splitField15 w 45 := by
+    splitField15 (w + 32768) 0 = splitField15 w 0 ∧
+    splitField15 (w + 32768) 15 = splitField15 w 15 + 1 ∧
+    splitField15 (w + 32768) 30 = splitField15 w 30 ∧
+    splitField15 (w + 32768) 45 = splitField15 w 45 := by
   unfold splitField15 at *
   bv_decide
 
 private theorem splitField15_add30 (w : UInt64)
     (h : splitField15 w 30 < 0x7FFF) :
-    splitField15 (w + ((1 : UInt64) <<< 30)) 0 = splitField15 w 0 ∧
-    splitField15 (w + ((1 : UInt64) <<< 30)) 15 = splitField15 w 15 ∧
-    splitField15 (w + ((1 : UInt64) <<< 30)) 30 = splitField15 w 30 + 1 ∧
-    splitField15 (w + ((1 : UInt64) <<< 30)) 45 = splitField15 w 45 := by
+    splitField15 (w + 1073741824) 0 = splitField15 w 0 ∧
+    splitField15 (w + 1073741824) 15 = splitField15 w 15 ∧
+    splitField15 (w + 1073741824) 30 = splitField15 w 30 + 1 ∧
+    splitField15 (w + 1073741824) 45 = splitField15 w 45 := by
   unfold splitField15 at *
   bv_decide
 
 private theorem splitField15_add45 (w : UInt64)
     (h : splitField15 w 45 < 0x7FFF) :
-    splitField15 (w + ((1 : UInt64) <<< 45)) 0 = splitField15 w 0 ∧
-    splitField15 (w + ((1 : UInt64) <<< 45)) 15 = splitField15 w 15 ∧
-    splitField15 (w + ((1 : UInt64) <<< 45)) 30 = splitField15 w 30 ∧
-    splitField15 (w + ((1 : UInt64) <<< 45)) 45 = splitField15 w 45 + 1 := by
+    splitField15 (w + 35184372088832) 0 = splitField15 w 0 ∧
+    splitField15 (w + 35184372088832) 15 = splitField15 w 15 ∧
+    splitField15 (w + 35184372088832) 30 = splitField15 w 30 ∧
+    splitField15 (w + 35184372088832) 45 = splitField15 w 45 + 1 := by
   unfold splitField15 at *
   bv_decide
 

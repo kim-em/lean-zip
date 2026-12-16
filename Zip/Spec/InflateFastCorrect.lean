@@ -1403,6 +1403,7 @@ theorem decodeStoredCur_eq (br : ZipCommon.BitReader) (buf : ByteArray) (outPos 
         obtain ⟨bytes, br3⟩ := r3
         have hbsz : bytes.size = len.toNat := by
           rw [ZipCommon.BitReader.readBytes] at h3
+          dsimp only at h3
           split at h3
           · exact absurd h3 (by simp)
           · simp only [Except.ok.injEq, Prod.mk.injEq] at h3
@@ -1514,6 +1515,7 @@ theorem decodeStoredCur_treeFree (br : ZipCommon.BitReader) (buf : ByteArray) (o
         obtain ⟨bytes, br3⟩ := r3
         have hbsz : bytes.size = len.toNat := by
           rw [ZipCommon.BitReader.readBytes] at h3
+          dsimp only at h3
           split at h3
           · exact absurd h3 (by simp)
           · simp only [Except.ok.injEq, Prod.mk.injEq] at h3

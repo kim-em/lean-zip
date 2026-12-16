@@ -111,7 +111,7 @@ package conformance where
 
 require «lean-zip» from ".."
 
-require «lean-zlib» from git "https://github.com/kim-em/lean-zlib" @ "270c2daedb55d6c756080254e8a17ae95319790e"
+require «lean-zlib» from git "https://github.com/kim-em/lean-zlib" @ "3fe776c308e27488d99569c41e9acd1b1eb26967"
 
 -- The conformance test modules live under the `Conformance.*` module path:
 -- a package cannot add modules under a required dependency's library

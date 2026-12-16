@@ -52,7 +52,7 @@ package «lean-zip» where
   moreLinkArgs := run_io ltoLinkFlags
   testDriver := "test"
 
-require zipCommon from git "https://github.com/kim-em/lean-zip-common" @ "a9ffa91f53ff542c3ce96619d7b455d676e8ebc9"
+require zipCommon from git "https://github.com/kim-em/lean-zip-common" @ "d52d880df5933416bc495a775d38ad17d8fcea86"
 
 lean_lib Zip
 
