@@ -595,12 +595,12 @@ def initFusedFreqBytes : FusedFreqBytes :=
 theorem size_usetUInt64LE (a : ByteArray) (off : USize) (v : UInt64)
     (h : off.toNat + 8 ≤ a.size) :
     (a.usetUInt64LE off v h).size = a.size := by
-  simp only [ByteArray.usetUInt64LE, ByteArray.size_set]
+  simp only [ByteArray.usetUInt64LE_def, ByteArray.size_set]
 
 theorem size_usetUInt32LE (a : ByteArray) (off : USize) (v : UInt32)
     (h : off.toNat + 4 ≤ a.size) :
     (a.usetUInt32LE off v h).size = a.size := by
-  simp only [ByteArray.usetUInt32LE, ByteArray.size_set]
+  simp only [ByteArray.usetUInt32LE_def, ByteArray.size_set]
 
 /-- Increment one counter through genuinely unboxed `UInt64` load/store FFI. -/
 @[inline] def bumpFusedFreqBytes (f : FusedFreqBytes) (idx : Nat)
@@ -808,7 +808,7 @@ theorem size_usetUInt32LE (a : ByteArray) (off : USize) (v : UInt32)
   have hdCode : dCode = distCodeWord distU.toNat := by
     rw [← distCodeWordBytesImpl_eq_distCodeWord]
     simp only [dCode, distCodeWordBytesImpl, hdist, ↓reduceDIte,
-      ByteArray.ugetUInt32LE, hoffN, hoffRound]
+      ByteArray.ugetUInt32LE_def, hoffN, hoffRound]
   have hdIdx : dIdxU.toNat = dIdx := by
     unfold dIdxU dIdx codeIdx
     rw [UInt32.toNat_toUSize, hdCode]

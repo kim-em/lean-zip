@@ -366,7 +366,7 @@ theorem ugetUInt64LE_testBit (data : ByteArray) (pos : USize)
     (hpos : pos.toNat + 8 ≤ data.size) (j : Nat) (hj : j < 64) :
     (data.ugetUInt64LE pos hpos).toNat.testBit j =
       streamBit data (pos.toNat * 8 + j) := by
-  rw [ByteArray.ugetUInt64LE]
+  rw [ByteArray.ugetUInt64LE_def]
   simp only [UInt64.toNat_or, Nat.testBit_or, UInt8.toNat_toUInt64]
   rw [byteShift56, byteShift48, byteShift40, byteShift32, byteShift24, byteShift16,
     byteShift8]

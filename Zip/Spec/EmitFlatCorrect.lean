@@ -902,7 +902,8 @@ private theorem tokenArray_uget_eq_get_flat (tokens : TokenArray) (i : Nat)
     (off : USize) (hi : i < tokens.size) (hoff : off.toNat = 4 * i)
     (hb : off.toNat + 4 ≤ tokens.bytes.size) :
     tokens.bytes.ugetUInt32LE off hb = tokens.get i hi := by
-  unfold ByteArray.ugetUInt32LE TokenArray.get
+  rw [ByteArray.ugetUInt32LE_def]
+  unfold TokenArray.get
   simp only [hoff]
 
 /-- Aligned token storage has exactly four bytes per logical token. -/

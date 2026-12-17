@@ -128,7 +128,7 @@ theorem ByteArray.ugetUInt64LE_eq_bytes (data : ByteArray) (o1 o2 : USize)
     (hw1 : o1.toNat + 8 ≤ data.size) (hw2 : o2.toNat + 8 ≤ data.size)
     (hwe : data.ugetUInt64LE o1 hw1 = data.ugetUInt64LE o2 hw2) :
     ∀ k, k < 8 → data[o1.toNat + k]! = data[o2.toNat + k]! := by
-  simp only [ByteArray.ugetUInt64LE] at hwe
+  simp only [ByteArray.ugetUInt64LE_def] at hwe
   obtain ⟨e0, e1, e2, e3, e4, e5, e6, e7⟩ :=
     UInt64.recomb8LE_inj _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hwe
   intro k hk
@@ -173,7 +173,7 @@ theorem ByteArray.ugetUInt32LE_xor_low24_eq_zero_iff
       data[o1.toNat]'(by omega) = data[o2.toNat]'(by omega) ∧
       data[o1.toNat + 1]'(by omega) = data[o2.toNat + 1]'(by omega) ∧
       data[o1.toNat + 2]'(by omega) = data[o2.toNat + 2]'(by omega) := by
-  simpa only [ByteArray.ugetUInt32LE] using
+  simpa only [ByteArray.ugetUInt32LE_def] using
     UInt32.recomb4LE_xor_low24_eq_zero_iff
       (data[o1.toNat]'(by omega)) (data[o1.toNat + 1]'(by omega))
       (data[o1.toNat + 2]'(by omega)) (data[o1.toNat + 3]'(by omega))
@@ -201,7 +201,7 @@ theorem ByteArray.ugetUInt32LE_xor_eq_zero_iff
       data[o1.toNat + 1]'(by omega) = data[o2.toNat + 1]'(by omega) ∧
       data[o1.toNat + 2]'(by omega) = data[o2.toNat + 2]'(by omega) ∧
       data[o1.toNat + 3]'(by omega) = data[o2.toNat + 3]'(by omega) := by
-  simpa only [ByteArray.ugetUInt32LE] using
+  simpa only [ByteArray.ugetUInt32LE_def] using
     UInt32.recomb4LE_xor_eq_zero_iff
       (data[o1.toNat]'(by omega)) (data[o1.toNat + 1]'(by omega))
       (data[o1.toNat + 2]'(by omega)) (data[o1.toNat + 3]'(by omega))
@@ -286,7 +286,7 @@ theorem ByteArray.ugetUInt64LE_ctz_first_diff (data : ByteArray) (o1 o2 : USize)
     intro hne; bv_decide
   have hk8 : k < 8 := by rw [hkD]; exact BitVec.ctz_ushiftRight3_lt_eight D hDne
   have hDrec := hDdef
-  simp only [ByteArray.ugetUInt64LE] at hDrec
+  simp only [ByteArray.ugetUInt64LE_def] at hDrec
   have hfacts := UInt64.recomb8LE_ctz _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ D hDrec
   obtain ⟨p0, p1, p2, p3, p4, p5, p6, m0, m1, m2, m3, m4, m5, m6, m7⟩ := hfacts
   refine ⟨hk8, ?_, ?_⟩

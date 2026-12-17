@@ -211,7 +211,7 @@ theorem ByteArray.getElem!_set (a : ByteArray) (i : Nat) (v : UInt8) (hi : i < a
 
 @[simp] theorem ByteArray.size_usetUInt64LE (a : ByteArray) (off : USize) (v : UInt64)
     (h : off.toNat + 8 ≤ a.size) : (a.usetUInt64LE off v h).size = a.size := by
-  simp only [ByteArray.usetUInt64LE, ByteArray.size_set]
+  simp only [ByteArray.usetUInt64LE_def, ByteArray.size_set]
 
 theorem ByteArray.getElem!_usetUInt64LE (a : ByteArray) (off : USize) (v : UInt64)
     (h : off.toNat + 8 ≤ a.size) (i : Nat) :
@@ -225,7 +225,7 @@ theorem ByteArray.getElem!_usetUInt64LE (a : ByteArray) (off : USize) (v : UInt6
       else if i = off.toNat + 1 then (v >>> 8).toUInt8
       else if i = off.toNat then v.toUInt8
       else a[i]! := by
-  simp only [ByteArray.usetUInt64LE, ByteArray.getElem!_set]
+  simp only [ByteArray.usetUInt64LE_def, ByteArray.getElem!_set]
 
 theorem ByteArray.getElem!_usetUInt64LE_at (a : ByteArray) (off : USize) (v : UInt64)
     (h : off.toNat + 8 ≤ a.size) (k : Nat) (hk : k < 8) :
@@ -260,21 +260,21 @@ theorem ByteArray.ugetUInt64LE_byte (a : ByteArray) (off : USize)
     a[off.toNat + 4] a[off.toNat + 5] a[off.toNat + 6] a[off.toNat + 7]
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := hb
   rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · simpa [ByteArray.ugetUInt64LE, Nat.toUInt64,
+  · simpa [ByteArray.ugetUInt64LE_def, Nat.toUInt64,
       show ((0 : UInt64) <<< 3) = 0 from rfl] using h0
-  · simpa [ByteArray.ugetUInt64LE, Nat.toUInt64,
+  · simpa [ByteArray.ugetUInt64LE_def, Nat.toUInt64,
       show ((1 : UInt64) <<< 3) = 8 from rfl] using h1
-  · simpa [ByteArray.ugetUInt64LE, Nat.toUInt64,
+  · simpa [ByteArray.ugetUInt64LE_def, Nat.toUInt64,
       show ((2 : UInt64) <<< 3) = 16 from rfl] using h2
-  · simpa [ByteArray.ugetUInt64LE, Nat.toUInt64,
+  · simpa [ByteArray.ugetUInt64LE_def, Nat.toUInt64,
       show ((3 : UInt64) <<< 3) = 24 from rfl] using h3
-  · simpa [ByteArray.ugetUInt64LE, Nat.toUInt64,
+  · simpa [ByteArray.ugetUInt64LE_def, Nat.toUInt64,
       show ((4 : UInt64) <<< 3) = 32 from rfl] using h4
-  · simpa [ByteArray.ugetUInt64LE, Nat.toUInt64,
+  · simpa [ByteArray.ugetUInt64LE_def, Nat.toUInt64,
       show ((5 : UInt64) <<< 3) = 40 from rfl] using h5
-  · simpa [ByteArray.ugetUInt64LE, Nat.toUInt64,
+  · simpa [ByteArray.ugetUInt64LE_def, Nat.toUInt64,
       show ((6 : UInt64) <<< 3) = 48 from rfl] using h6
-  · simpa [ByteArray.ugetUInt64LE, Nat.toUInt64,
+  · simpa [ByteArray.ugetUInt64LE_def, Nat.toUInt64,
       show ((7 : UInt64) <<< 3) = 56 from rfl] using h7
 
 theorem UInt64.blendLE_byte (src dst : UInt64) (len k : Nat)

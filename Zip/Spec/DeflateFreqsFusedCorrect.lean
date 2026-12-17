@@ -42,7 +42,7 @@ theorem ByteArray.ugetUInt64LE_usetUInt64LE_same (a : ByteArray) (off : USize)
     (a.usetUInt64LE off v h).ugetUInt64LE off (by
       rw [size_usetUInt64LE]
       exact h) = v := by
-  simp [ByteArray.ugetUInt64LE, ByteArray.usetUInt64LE,
+  simp [ByteArray.ugetUInt64LE_def, ByteArray.usetUInt64LE_def,
     ByteArray.getElem_eq_getElem_data, ByteArray.data_set, Array.getElem_set]
   bv_decide
 
@@ -54,7 +54,7 @@ theorem ByteArray.ugetUInt64LE_usetUInt64LE_disjoint (a : ByteArray)
     (a.usetUInt64LE writeOff v hw).ugetUInt64LE readOff (by
       rw [size_usetUInt64LE]
       exact hr) = a.ugetUInt64LE readOff hr := by
-  simp only [ByteArray.ugetUInt64LE, ByteArray.usetUInt64LE,
+  simp only [ByteArray.ugetUInt64LE_def, ByteArray.usetUInt64LE_def,
     ByteArray.getElem_eq_getElem_data, ByteArray.data_set, Array.getElem_set]
   rcases hdisj with hdisj | hdisj <;>
     simp (config := { maxSteps := 100000 }) (discharger := omega) only [ite_eq_right] <;> rfl
@@ -64,7 +64,7 @@ theorem ByteArray.ugetUInt32LE_usetUInt32LE_same (a : ByteArray) (off : USize)
     (a.usetUInt32LE off v h).ugetUInt32LE off (by
       rw [size_usetUInt32LE]
       exact h) = v := by
-  simp [ByteArray.ugetUInt32LE, ByteArray.usetUInt32LE,
+  simp [ByteArray.ugetUInt32LE_def, ByteArray.usetUInt32LE_def,
     ByteArray.getElem_eq_getElem_data, ByteArray.data_set, Array.getElem_set]
   bv_decide
 
@@ -76,7 +76,7 @@ theorem ByteArray.ugetUInt32LE_usetUInt32LE_disjoint (a : ByteArray)
     (a.usetUInt32LE writeOff v hw).ugetUInt32LE readOff (by
       rw [size_usetUInt32LE]
       exact hr) = a.ugetUInt32LE readOff hr := by
-  simp only [ByteArray.ugetUInt32LE, ByteArray.usetUInt32LE,
+  simp only [ByteArray.ugetUInt32LE_def, ByteArray.usetUInt32LE_def,
     ByteArray.getElem_eq_getElem_data, ByteArray.data_set, Array.getElem_set]
   rcases hdisj with hdisj | hdisj <;>
     simp (config := { maxSteps := 100000 }) (discharger := omega) only [ite_eq_right] <;> rfl
@@ -212,7 +212,7 @@ theorem bumpDirectRefDistFreqU64_eq (f : FusedFreqBytes) (w : UInt32)
         distCodeWord ((w &&& 0xFFFF).toNat) := by
     rw [← distCodeWordBytesImpl_eq_distCodeWord]
     simp only [distCodeWordBytesImpl, hdist, ↓reduceDIte,
-      ByteArray.ugetUInt32LE, hoffN, hoffRound]
+      ByteArray.ugetUInt32LE_def, hoffN, hoffRound]
   let dIdx := codeIdx (distCodeWord ((w &&& 0xFFFF).toNat))
   have hd : dIdx < 30 := by
     obtain ⟨⟨i, e, v⟩, he⟩ := Option.isSome_iff_exists.mp
@@ -291,7 +291,7 @@ theorem getFusedFreqBytes_bump_ne (f : FusedFreqBytes) (idx readIdx : Nat)
 
 theorem getFusedFreqBytes_init (idx : Nat) (hidx : idx < fusedFreqBinCount) :
     getFusedFreqBytes initFusedFreqBytes idx hidx = 0 := by
-  simp only [getFusedFreqBytes, initFusedFreqBytes, ByteArray.ugetUInt64LE]
+  simp only [getFusedFreqBytes, initFusedFreqBytes, ByteArray.ugetUInt64LE_def]
   simp [ByteArray.getElem_eq_getElem_data, fusedFreqByteCount, fusedFreqBinCount]
 
 /-- The fixed level-one native hash is exactly the generic 65536-bucket hash.

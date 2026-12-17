@@ -249,7 +249,7 @@ def get (ta : TokenArray) (i : Nat) (h : i < ta.size) : UInt32 :=
       rw [← hsz]; exact USize.toNat_lt_two_pow_numBits _
     have hidx : ((4 * i : Nat).toUSize).toNat = 4 * i :=
       toUSize_toNat_of_lt (show 4 * i < USize.size by omega)
-    rw [get, ByteArray.ugetUInt32LE]
+    rw [get, ByteArray.ugetUInt32LE_def]
     simp only [hidx]
   · rw [get]
 

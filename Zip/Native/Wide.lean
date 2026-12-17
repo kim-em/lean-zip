@@ -35,43 +35,36 @@ import Std.Tactic.BVDecide
   is discharged by the caller's existing guards and means the C does no bounds
   check.
 
-  This is a project-local stopgap mirroring the reader of lean#14053 (`wide
-  fixed-width load/store`). The C symbol is namespaced `lean_zip_*` so it does
-  not clash with core after the toolchain bump. Migration once lean#14053 lands:
-  delete this file and `c/bytearray_wide_ffi.c`, and use core's `uget*`
-  primitive (its reference body is identical, so callers and proofs are
-  unchanged).
+  These four primitives were a project-local stopgap mirroring lean#14053
+  (`wide fixed-width load/store`); since lean#14053 landed they are core's, and
+  this file only restates their reference bodies (`*_def` lemmas) in the form
+  the proofs use.
 -/
 
 namespace ByteArray
 
-/-- Load the little-endian `UInt32` at byte offset `off`. The reference body
-    `a[off] ||| a[off+1] <<< 8 ||| a[off+2] <<< 16 ||| a[off+3] <<< 24` is the
-    trusted specification of the `@[extern]`; the C reads it in one wide load. -/
-@[extern "lean_zip_uget_u32le"]
-def ugetUInt32LE (a : @& ByteArray) (off : USize)
-    (h : off.toNat + 4 ≤ a.size := by get_elem_tactic) : UInt32 :=
-  (a[off.toNat]'(by omega)).toUInt32 |||
+/-! The loads and stores themselves are core's `ByteArray.ugetUInt32LE`,
+`ugetUInt64LE`, `usetUInt32LE` and `usetUInt64LE` (lean#14053). The `_def`
+lemmas below restate their reference bodies in the form this project's proofs
+were written against (plain `a[off.toNat]`, chained in-bounds `set`s). -/
+
+theorem ugetUInt32LE_def (a : ByteArray) (off : USize)
+    (h : off.toNat + 4 ≤ a.size) : a.ugetUInt32LE off h =
+  ((a[off.toNat]'(by omega)).toUInt32 |||
   ((a[off.toNat + 1]'(by omega)).toUInt32 <<< 8) |||
   ((a[off.toNat + 2]'(by omega)).toUInt32 <<< 16) |||
-  ((a[off.toNat + 3]'(by omega)).toUInt32 <<< 24)
+  ((a[off.toNat + 3]'(by omega)).toUInt32 <<< 24)) := rfl
 
-/-- Load the little-endian `UInt64` at byte offset `off`. The reference body is
-    the eight-byte analog of `ugetUInt32LE`
-    `a[off] ||| a[off+1] <<< 8 ||| … ||| a[off+7] <<< 56`; it is the trusted
-    specification of the `@[extern]`, which the C reads in one wide load. The
-    match-extension loop compares two of these words per iteration. -/
-@[extern "lean_zip_uget_u64le"]
-def ugetUInt64LE (a : @& ByteArray) (off : USize)
-    (h : off.toNat + 8 ≤ a.size := by get_elem_tactic) : UInt64 :=
-  (a[off.toNat]'(by omega)).toUInt64 |||
+theorem ugetUInt64LE_def (a : ByteArray) (off : USize)
+    (h : off.toNat + 8 ≤ a.size) : a.ugetUInt64LE off h =
+  ((a[off.toNat]'(by omega)).toUInt64 |||
   ((a[off.toNat + 1]'(by omega)).toUInt64 <<< 8) |||
   ((a[off.toNat + 2]'(by omega)).toUInt64 <<< 16) |||
   ((a[off.toNat + 3]'(by omega)).toUInt64 <<< 24) |||
   ((a[off.toNat + 4]'(by omega)).toUInt64 <<< 32) |||
   ((a[off.toNat + 5]'(by omega)).toUInt64 <<< 40) |||
   ((a[off.toNat + 6]'(by omega)).toUInt64 <<< 48) |||
-  ((a[off.toNat + 7]'(by omega)).toUInt64 <<< 56)
+  ((a[off.toNat + 7]'(by omega)).toUInt64 <<< 56)) := rfl
 
 /-- `set` preserves size (missing from core for `ByteArray`; used for the
     chained in-bounds proofs of `usetUInt64LE`'s reference body). -/
@@ -79,33 +72,25 @@ protected theorem size_set (a : ByteArray) (i : Nat) (v : UInt8) (h : i < a.size
     (a.set i v h).size = a.size := by
   simp only [← ByteArray.size_data, ByteArray.data_set, Array.size_set]
 
-/-- Store the little-endian `UInt32` `v` at byte offset `off`.  This is the
-    four-byte writer twin of `ugetUInt32LE`; its four-`set` reference body is
-    the trusted specification of the `@[extern]`.  The native implementation
-    updates an exclusive owned array in place and copies a shared array first.
-    Production's packed level-one hash heads use this operation once per input
-    position. -/
-@[extern "lean_zip_uset_u32le"]
-def usetUInt32LE (a : ByteArray) (off : USize) (v : UInt32)
-    (h : off.toNat + 4 ≤ a.size := by get_elem_tactic) : ByteArray :=
+theorem set!_eq_set (a : ByteArray) (i : Nat) (v : UInt8) (h : i < a.size) :
+    a.set! i v = a.set i v h := by
+  cases a with
+  | mk data =>
+    have h' : i < data.size := h
+    simp only [ByteArray.set!, ByteArray.set, Array.set!_eq_setIfInBounds, Array.setIfInBounds,
+      h', dite_true]
+
+theorem usetUInt32LE_def (a : ByteArray) (off : USize) (v : UInt32)
+    (h : off.toNat + 4 ≤ a.size) : a.usetUInt32LE off v h =
   ((((a.set off.toNat v.toUInt8 (by omega)).set
     (off.toNat + 1) (v >>> 8).toUInt8 (by simp only [ByteArray.size_set]; omega)).set
     (off.toNat + 2) (v >>> 16).toUInt8 (by simp only [ByteArray.size_set]; omega)).set
-    (off.toNat + 3) (v >>> 24).toUInt8 (by simp only [ByteArray.size_set]; omega))
+    (off.toNat + 3) (v >>> 24).toUInt8 (by simp only [ByteArray.size_set]; omega)) := by
+  simp only [ByteArray.usetUInt32LE]
+  simp (disch := (try simp only [ByteArray.size_set]); omega) only [set!_eq_set]
 
-/-- Store the little-endian `UInt64` `v` at byte offset `off`. The reference
-    body — the chain of eight `a.set` writes assembling the store byte by
-    byte — is the trusted specification of the `@[extern]`; the C
-    (`lean_zip_uset_u64le`) performs it as one wide store, in place when the
-    array is exclusive. Writer analog of `ugetUInt64LE` (issue #2631); the
-    caller's in-bounds proof means the C does no bounds check. Production decode
-    uses it for `InflateBuf.goCurU`'s inline short-match copies; the deferred-
-    accumulator writer designs also use it in bench variants C/D of
-    `ZipWideStoreBench` (the measured 2.5× follow-up ceiling), while the
-    production writer flush still uses `pushUInt64LE`. -/
-@[extern "lean_zip_uset_u64le"]
-def usetUInt64LE (a : ByteArray) (off : USize) (v : UInt64)
-    (h : off.toNat + 8 ≤ a.size := by get_elem_tactic) : ByteArray :=
+theorem usetUInt64LE_def (a : ByteArray) (off : USize) (v : UInt64)
+    (h : off.toNat + 8 ≤ a.size) : a.usetUInt64LE off v h =
   ((((((((a.set off.toNat v.toUInt8 (by omega)).set
     (off.toNat + 1) (v >>> 8).toUInt8 (by simp only [ByteArray.size_set]; omega)).set
     (off.toNat + 2) (v >>> 16).toUInt8 (by simp only [ByteArray.size_set]; omega)).set
@@ -113,7 +98,9 @@ def usetUInt64LE (a : ByteArray) (off : USize) (v : UInt64)
     (off.toNat + 4) (v >>> 32).toUInt8 (by simp only [ByteArray.size_set]; omega)).set
     (off.toNat + 5) (v >>> 40).toUInt8 (by simp only [ByteArray.size_set]; omega)).set
     (off.toNat + 6) (v >>> 48).toUInt8 (by simp only [ByteArray.size_set]; omega)).set
-    (off.toNat + 7) (v >>> 56).toUInt8 (by simp only [ByteArray.size_set]; omega))
+    (off.toNat + 7) (v >>> 56).toUInt8 (by simp only [ByteArray.size_set]; omega)) := by
+  simp only [ByteArray.usetUInt64LE]
+  simp (disch := (try simp only [ByteArray.size_set]); omega) only [set!_eq_set]
 
 /-- Reference model for `pushUInt64LE`: push the low `k` bytes of `v`,
     LSB-first. This is exactly the shape of the BitWriter's byte-flush loop

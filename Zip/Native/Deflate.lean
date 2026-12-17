@@ -322,7 +322,12 @@ def distCodeWordBytes : ByteArray :=
   tab.foldl (fun b w => b.pushUInt32LE w) ByteArray.empty
 
 @[simp] theorem distCodeWordBytes_size : distCodeWordBytes.size = 4 * 32769 := by
-  rw [distCodeWordBytes, packCodeBytes_size, Array.size_map, Array.size_range]
+  -- Unfold by a `let`-free `rfl` restatement: rewriting with the equation lemma
+  -- (`rw [distCodeWordBytes]`) sends the kernel into deep recursion.
+  have e : distCodeWordBytes = ((Array.range 32769).map
+      (fun dist => packCode (findDistCode dist))).foldl (fun b w => b.pushUInt32LE w)
+      ByteArray.empty := rfl
+  rw [e, packCodeBytes_size, Array.size_map, Array.size_range]
 
 @[inline] def distCodeWordBytesImpl (dist : Nat) : UInt32 :=
   if h : dist < 32769 then
@@ -3764,7 +3769,7 @@ private theorem packCodeBytes_ugetUInt32LE (xs : Array UInt32) (i : Nat)
     (hi : i < xs.size) (hoff : (4 * i).toUSize.toNat = 4 * i) :
     (xs.foldl (fun b w => b.pushUInt32LE w) ByteArray.empty).ugetUInt32LE
         (4 * i).toUSize (by rw [hoff, packCodeBytes_size]; omega) = xs[i] := by
-  simp only [ByteArray.ugetUInt32LE, hoff]
+  simp only [ByteArray.ugetUInt32LE_def, hoff]
   have hiL : i < xs.toList.length := by simpa using hi
   have h := packCodeBytesList_get_word xs.toList ByteArray.empty i hiL
   simpa only [Array.foldl_toList, Array.getElem_toList, ByteArray.size_empty,
