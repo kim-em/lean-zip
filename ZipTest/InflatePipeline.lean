@@ -33,6 +33,10 @@ def tests : IO Unit := do
   for n in [0, 1, 16383, 16384, 16385] do
     let data := mkCyclicData n
     roundtrip s!"fixed {n}" data (deflateFixedBlock data (lzMatch data 6))
+  -- A tiny dynamic payload can cross the output threshold with very few symbols.
+  for n in [16383, 16384, 16385] do
+    let run := ByteArray.mk (Array.replicate n (97 : UInt8))
+    roundtrip s!"dynamic run {n}" run (deflateDynamicBlock run (lzMatch run 6))
   let text := mkTextData 65536
   let dynamic := deflateDynamicBlock text (lzMatch text 6)
   roundtrip "dynamic" text dynamic

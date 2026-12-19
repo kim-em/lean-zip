@@ -379,6 +379,17 @@ def decodeFused (tables : Tables) (br : BitReader) (output : ByteArray) (outPos 
   else
     throw "Inflate: input too large for cursor decode"
 
+/-- A fresh 2048-entry table needs enough work to amortize its cost.
+Remaining input includes possible trailing data. A one-bit code for
+length 258 also catches run-heavy blocks embedded in larger inputs.
+When every code needs at least six bits, an 11-bit index cannot fuse
+two literals. Short matches can still benefit, so restrict this test
+to small outputs. Both branches have the same observation. -/
+@[inline] def skipSteps (br : BitReader) (lens : Array UInt8) (counts : Array Nat)
+    (remaining : Nat) : Bool :=
+  br.data.size - br.pos < 3072 || (remaining ≤ 1048576 && lens[285]? == some 1) ||
+    (remaining ≤ 65536 && (counts[1]! + counts[2]! + counts[3]! + counts[4]! + counts[5]! == 0))
+
 @[specialize] def inflateLoopFused
     (stored : BitReader → ByteArray → Nat → Nat → Except String (ByteArray × Nat × BitReader))
     (br : BitReader) (output : ByteArray) (outPos : Nat)
@@ -399,10 +410,14 @@ def decodeFused (tables : Tables) (br : BitReader) (output : ByteArray) (outPos 
       let distCount := HuffTree.countLengthsFast distLens 15
       let litTF := HuffTree.buildTreeFreeWithCount litLens litCount 15
       let distTF := HuffTree.buildTreeFreeWithCount distLens distCount 15
-      let tables := makeTables (widthFor dataSize) litTF.1 distTF.1 litTF.2
-        litLens distLens litCount distCount
-      decodeFused tables br₃ output outPos litTF.1 distTF.1 litTF.2 distTF.2 maxOut
-        (HuffTree.buildTreeFreeWithCount_size litLens litCount 15)
+      if skipSteps br₃ litLens litCount (maxOut - outPos) then
+        decodeHuffmanCurTablesU br₃ output outPos litTF.1 distTF.1 litTF.2 distTF.2 maxOut
+          (HuffTree.buildTreeFreeWithCount_size litLens litCount 15)
+      else
+        let tables := makeTables (widthFor dataSize) litTF.1 distTF.1 litTF.2
+          litLens distLens litCount distCount
+        decodeFused tables br₃ output outPos litTF.1 distTF.1 litTF.2 distTF.2 maxOut
+          (HuffTree.buildTreeFreeWithCount_size litLens litCount 15)
     | _ => throw s!"Inflate: reserved block type {btype}"
   if bfinal == 1 then
     return (output', outPos', br'.alignToByte.pos)

@@ -63,7 +63,13 @@ output space, including the unrolled second dispatch and fallback.
 
 [PipelineBlocks](../../Zip/Spec/PipelineBlocks.lean) discharges the table
 and reservoir hypotheses at the call sites and composes stored, fixed and
-dynamic blocks by induction on remaining input bits. The public theorem
+dynamic blocks by induction on remaining input bits. When a dynamic block
+skips the fused table, both sides use the cursor decoder. Their uncommitted
+bytes may still differ after a previous block. Applying the block lemma
+to buffers (a, a) and (a, b) relates both cursor results to the same fused
+result on a, so their projections agree independently of the cost heuristic.
+
+The public theorem
 `Zip.Native.Pipeline.exact_size` holds for every byte array, starting offset
 and hint below USize.size when both limits equal the hint. Equality after
 Except.toOption means both reject or both return exactly the same complete

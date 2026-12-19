@@ -241,9 +241,15 @@ theorem blocks (br : BitReader) (a b : ByteArray) (p cap size : Nat) (ha : a.siz
             have hbo' := decodeDynamicTrees_bitOff_pres hbo trees
             have hbp' : s.bitPos ≤ s.data.size*8 := by simp only [BitReader.bitPos]; omega
             simp only
-            rw [tables_eq]
-            exact bind_eq (block _ _ vl vd bl bd s hbo' hbp' a b p cap ha hc same
-              (by exact buildTreeFreeWithCount_size _ _ _)) F G tail
+            have hf := block _ _ vl vd bl bd s hbo' hbp' a b p cap ha hc same
+              (by exact buildTreeFreeWithCount_size _ _ _)
+            split
+            · -- Both paths now use the cursor decoder, but their scratch bytes may differ.
+              have self := block _ _ vl vd bl bd s hbo' hbp' a a p cap ha hc
+                (Same.refl same.room) (by exact buildTreeFreeWithCount_size _ _ _)
+              exact bind_eq ⟨self.1.symm.trans hf.1, hf.2⟩ F G tail
+            · rw [tables_eq]
+              exact bind_eq hf F G tail
         · rfl
 
 def checkSize (r : Except String (ByteArray × Nat × Nat)) : Except String (ByteArray × Nat) := do
