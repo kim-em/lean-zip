@@ -390,12 +390,18 @@ theorem advReader_eq (br br' : BitReader) (k : Nat)
     8–23, after shifting off the length byte). -/
 @[simp] theorem unpackSym_packEntry (sym : UInt16) (len : UInt8) :
     unpackSym (packEntry sym len) = sym := by
-  simp only [unpackSym, packEntry]; bv_decide
+  apply UInt16.toBitVec_inj.mp
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp (disch := omega) [unpackSym, packEntry, decide_eq_false]
 
 /-- `unpackLen` recovers the codeword length packed by `packEntry`. -/
 @[simp] theorem unpackLen_packEntry (sym : UInt16) (len : UInt8) :
     unpackLen (packEntry sym len) = len := by
-  simp only [unpackLen, packEntry]; bv_decide
+  apply UInt8.toBitVec_inj.mp
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp (disch := omega) [unpackLen, packEntry]
 
 /-- The packed entry of `buildTable` at a valid index is `packEntry` of the
     `(sym, len)` reached by `tableEntry` — the single packed array projects back

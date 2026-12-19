@@ -54,6 +54,8 @@ import Zip.Spec.DeflateFixedCorrect
 import Zip.Spec.InflateBufCorrect
 import Zip.Spec.InflateTreeFreeCorrect
 import Zip.Spec.InflateFastCorrect
+import Zip.Spec.PipelineBlocks
+import Zip.Spec.PipelineEnd
 import Zip.Spec.InflateBufRoundtrip
 import Zip.Spec.DeflateStoredCorrect
 import Zip.Spec.DeflateDynamicEmit

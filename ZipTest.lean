@@ -2,6 +2,7 @@ import ZipTest.Binary
 import ZipTest.Wide
 import ZipTest.ExtendWithin
 import ZipTest.InflateTable
+import ZipTest.InflatePipeline
 import ZipTest.PackedTokens
 import ZipTest.PackedHeads
 import ZipTest.SizeHelpers
@@ -14,6 +15,7 @@ def main : IO Unit := do
   ZipTest.InflateTable.tests
   ZipTest.InflateTable.canonicalTests
   ZipTest.InflateTable.subtableTests
+  ZipTest.InflatePipeline.tests
   ZipTest.PackedTokens.tests
   ZipTest.PackedHeads.tests
   ZipTest.SizeHelpers.tests

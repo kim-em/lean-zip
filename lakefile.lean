@@ -155,3 +155,6 @@ lean_lib ZipTest where
 @[default_target]
 lean_exe test where
   root := `ZipTest
+
+lean_exe pipelineBench where
+  root := `PipelineBench
