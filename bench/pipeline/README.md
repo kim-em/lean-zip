@@ -16,6 +16,7 @@ export LEAN_ABORT_ON_PANIC=1
 .lake/build/bin/pipelineBench check ../cases.bin
 python3 bench/pipeline/run.py 6 6 base,current,combined ../rerun.csv
 python3 bench/pipeline/report.py ../rerun.csv
+python3 bench/pipeline/edge.py > ../edge.csv
 ```
 
 The [harness](../../PipelineBench.lean) runs the three implementations in
@@ -40,6 +41,19 @@ the next entry before writing the current one and may execute it before
 refilling. Wide writes can change bytes beyond the committed prefix.
 The optional bulk path copies stored payloads directly into the output.
 
+Below 16 KiB of output both variants use FastU. Above or at that threshold,
+a dynamic block reuses the cursor decoder if any of these conditions holds.
+
+- Fewer than 3072 input bytes remain after reading code lengths. This
+  estimate includes any following blocks and trailing bytes.
+- At most 1 MiB of output remains and symbol 285 (length 258) has a
+  one-bit code, a sign that long matches dominate.
+- At most 64 KiB of output remains and every active literal/length code
+  takes at least six bits. Two literals cannot fit in an 11-bit lookup.
+
+These heuristics avoid building 2048 extra entries when there is little
+work to amortize them. Fixed and stored blocks keep their existing paths.
+
 The table and dispatch design draws on Anthropic's Rattle
 [tables.rt](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/inflate/src/tables.rt)
 and [symbols.rt](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/inflate/src/symbols.rt).
@@ -54,9 +68,27 @@ zlib 1.2.12 level 6. Values are decoded MiB/s.
 
 | Variant | Canterbury | Silesia | Combined | Gain over base |
 |---|---:|---:|---:|---:|
-| base | 536.9 | 457.4 | 458.3 | |
-| current | 842.6 | 668.7 | 670.5 | 46.30% |
-| combined | 843.3 | 668.8 | 670.6 | 46.33% |
+| base | 527.7 | 448.1 | 449.0 | |
+| current | 825.3 | 656.0 | 657.8 | 46.51% |
+| combined | 828.6 | 658.6 | 660.3 | 47.08% |
 
 The two fused variants are effectively tied here. This sample does not
 establish an independent speedup from bulk copies.
+
+## Dispatch boundary
+
+[edge.py](edge.py) uses the same six-round harness on runs of byte 0x61
+and a seeded 16-symbol control. The 16 KiB run compresses to 34 bytes.
+Each column compares Pipeline with FastU in the same process. The
+[before](edge-before.csv) binary was built at ad56438, which has identical
+decoder and benchmark sources to ebe3415. The [after](edge.csv) binary
+uses the per-block heuristic. These are tuning cases.
+
+| Input | Before | After |
+|---|---:|---:|
+| run16383 | -0.25% | -0.07% |
+| run16384 | -36.96% | +0.07% |
+| run16385 | -34.11% | +0.41% |
+| alphabet16384 | +29.23% | +26.52% |
+
+The heuristic can still miss long-period repeats. It does not guarantee a speedup on every input.
